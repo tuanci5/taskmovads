@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { API_BASE_URL } from '../apiConfig';
 import { X, Save, Loader2, Calendar, Mail, Phone, BookOpen, Briefcase, Code, AlertCircle, CheckCircle, Award, FileText, User, MessageSquare, Clock, Plus, Trash2, History } from 'lucide-react';
 import { Candidate } from './CandidateEvalModal';
 
@@ -69,7 +70,6 @@ interface Props {
   appsScriptUrl?: string; // Deprecated, kept for backward compatibility
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
 
 
 // ─── Main Component ───────────────────────────────────────────────────────────

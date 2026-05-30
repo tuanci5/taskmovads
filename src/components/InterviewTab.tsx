@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { API_BASE_URL } from '../apiConfig';
 import {
   Users, RefreshCcw, Search, Filter, ExternalLink,
   Calendar, User, Briefcase, Clock, ChevronRight,
@@ -266,11 +267,7 @@ interface Props {
 
 type ModalMode = 'eval' | 'report' | 'add' | 'cv' | null;
 
-// API base URL - can be overridden by environment variable
-let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
-// Ensure no trailing slash to avoid double slashes like //api
-if (API_BASE_URL === '/') API_BASE_URL = '';
-else if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
+
 
 export const InterviewTab: React.FC<Props> = ({ appsScriptUrl, sheetCsvUrl, resultSheetCsvUrl, user }) => {
   const [candidates,       setCandidates]       = useState<Candidate[]>([]);

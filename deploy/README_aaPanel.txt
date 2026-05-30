@@ -1,4 +1,4 @@
-# Hướng dẫn chi tiết triển khai lên aaPanel (skymobile.movads.vn)
+# Hướng dẫn chi tiết triển khai lên aaPanel (movads.vn)
 
 Tất cả các file cần thiết đã được chuẩn bị sẵn trong thư mục `deploy/` và `dist/` trên máy tính của bạn.
 
@@ -7,7 +7,7 @@ Tất cả các file cần thiết đã được chuẩn bị sẵn trong thư m
 2.  Nén toàn bộ nội dung trong thư mục `deploy/backend` (bao gồm `src`, `package.json`, `.env.local`) thành file `backend.zip`.
 
 ## Bước 2: Triển khai Backend trên aaPanel
-1.  Vào aaPanel -> **Files**. Tạo thư mục `/www/wwwroot/skymobile-api`.
+1.  Vào aaPanel -> **Files**. Tạo thư mục `/www/wwwroot/movads-api`.
 2.  Upload `backend.zip` vào đó và giải nén.
 3.  Vào aaPanel -> **Node.js Manager**.
     - Nhấn **Add Project**.
@@ -18,11 +18,11 @@ Tất cả các file cần thiết đã được chuẩn bị sẵn trong thư m
 
 ## Bước 3: Triển khai Website Frontend
 1.  Vào aaPanel -> **Website** -> **Add site**.
-    - Domain: `skymobile.movads.vn`.
+    - Domain: `movads.vn`.
     - Document Root: Trỏ vào thư mục trang web mới tạo.
 2.  Upload và giải nén `frontend.zip` vào thư mục gốc của Website này.
 3.  **Cấu hình Reverse Proxy**:
-    - Vào cài đặt của Website `skymobile.movads.vn` -> **Reverse Proxy**.
+    - Vào cài đặt của Website `movads.vn` -> **Reverse Proxy**.
     - Nhấn **Add reverse proxy**.
     - **Proxy name**: `api_proxy`.
     - **Target URL**: `http://127.0.0.1:3001`.
@@ -30,7 +30,7 @@ Tất cả các file cần thiết đã được chuẩn bị sẵn trong thư m
     - Nhấn **Confirm**.
 
 ## Bước 4: Kiểm tra
-1.  Truy cập `https://skymobile.movads.vn`.
+1.  Truy cập `https://movads.vn`.
 2.  Mọi thứ sẽ hoạt động ngay lập tức vì Backend gọi trực tiếp vào MySQL qua `127.0.0.1`.
 
 ---

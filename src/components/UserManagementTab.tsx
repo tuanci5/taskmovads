@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { API_BASE_URL } from '../apiConfig';
 import {
   Users, UserPlus, Mail, Shield,
   Trash2, Edit2, Check, X, Search,
@@ -15,9 +16,6 @@ interface User {
   manager_email?: string;
 }
 
-let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
-if (API_BASE_URL === '/') API_BASE_URL = '';
-else if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
 
 const ROLE_OPTIONS = [
   'Quản trị',
@@ -44,6 +42,8 @@ export const UserManagementTab = () => {
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,7 +59,8 @@ export const UserManagementTab = () => {
     name: '',
     role: 'Thành viên',
     permissions: [] as string[],
-    manager_email: ''
+    manager_email: '',
+    picture: ''
   });
 
   const fetchUsers = async () => {
@@ -101,7 +102,8 @@ export const UserManagementTab = () => {
         name: user.name,
         role: user.role,
         permissions: Array.isArray(user.permissions) ? user.permissions : [],
-        manager_email: user.manager_email || ''
+        manager_email: user.manager_email || '',
+        picture: user.picture || ''
       });
     } else {
       setEditingUser(null);
@@ -110,7 +112,8 @@ export const UserManagementTab = () => {
         name: '',
         role: 'Thành viên',
         permissions: [],
-        manager_email: ''
+        manager_email: '',
+        picture: ''
       });
     }
     setIsModalOpen(true);
@@ -118,6 +121,8 @@ export const UserManagementTab = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveLoading(true);
+    setSaveSuccess(false);
     try {
       const url = editingUser
         ? `${API_BASE_URL}/api/users/${editingUser.email}`
@@ -125,18 +130,35 @@ export const UserManagementTab = () => {
 
       const method = editingUser ? 'PUT' : 'POST';
 
+      // Trim the picture URL to avoid issues with copy-paste spaces
+      const submissionData = {
+        ...formData,
+        picture: formData.picture?.trim() || null
+      };
+
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(submissionData)
       });
 
-      if (!response.ok) throw new Error('Failed to save user');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to save user');
+      }
 
+      setSaveSuccess(true);
       await fetchUsers();
-      setIsModalOpen(false);
+      
+      // Delay closing modal so user can see success state
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setSaveSuccess(false);
+      }, 1000);
     } catch (err: any) {
-      alert(err.message);
+      alert('Lỗi: ' + err.message);
+    } finally {
+      setSaveLoading(false);
     }
   };
 
@@ -208,7 +230,6 @@ export const UserManagementTab = () => {
   const TABS_TO_MANAGE = [
     { id: 'model', label: 'Mô hình Vận hành' },
     { id: 'hr', label: 'Nhân sự & JD' },
-    { id: 'salary', label: 'Lương & KPI' },
     { id: 'cost', label: 'Cơ cấu chi phí' },
     { id: 'training', label: 'Đào tạo & Văn hóa' },
     { id: 'business', label: 'Kế hoạch kinh doanh' },
@@ -216,6 +237,7 @@ export const UserManagementTab = () => {
     { id: 'products', label: 'Sản phẩm & Dịch vụ' },
     { id: 'users', label: 'Quản lý người dùng' },
     { id: 'tasks', label: 'Quản lý công việc' },
+    { id: 'accounts', label: 'Quản lý tài khoản' },
   ];
 
   return (
@@ -502,6 +524,24 @@ export const UserManagementTab = () => {
                     {ROLE_OPTIONS.map(role => <option key={role} value={role}>{role}</option>)}
                   </select>
                 </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-slate-700">Link ảnh đại diện (Avatar URL)</label>
+                  <div className="flex gap-3">
+                    <input 
+                      type="text" 
+                      placeholder="https://..." 
+                      className="flex-1 px-4 py-3 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 transition-all" 
+                      value={formData.picture} 
+                      onChange={(e) => setFormData({ ...formData, picture: e.target.value })} 
+                    />
+                    {formData.picture && (
+                      <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 shrink-0">
+                        <img src={formData.picture} alt="Preview" className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                      </div>
+                    )}
+                  </div>
+                </div>
                 {formData.role !== 'Quản trị' && (
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700">Quản lý trực tiếp (Tùy chọn)</label>
@@ -515,9 +555,22 @@ export const UserManagementTab = () => {
                 )}
 
                 <div className="pt-4 flex gap-3">
-                  <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 px-6 py-3 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50">Hủy</button>
-                  <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 flex items-center justify-center gap-2">
-                    <Check className="w-5 h-5" /> Lưu thông tin
+                  <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 px-6 py-3 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50 disabled:opacity-50" disabled={saveLoading}>Hủy</button>
+                  <button 
+                    type="submit" 
+                    disabled={saveLoading || saveSuccess}
+                    className={`flex-1 px-6 py-3 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 ${
+                      saveSuccess ? 'bg-emerald-500 text-white shadow-emerald-100' : 'bg-indigo-600 text-white shadow-indigo-100 hover:bg-indigo-700'
+                    } disabled:opacity-70`}
+                  >
+                    {saveLoading ? (
+                      <RefreshCw className="w-5 h-5 animate-spin" />
+                    ) : saveSuccess ? (
+                      <Check className="w-5 h-5" />
+                    ) : (
+                      <Check className="w-5 h-5" />
+                    )}
+                    {saveLoading ? 'Đang lưu...' : saveSuccess ? 'Đã lưu!' : 'Lưu thông tin'}
                   </button>
                 </div>
               </form>

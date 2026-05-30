@@ -53,28 +53,43 @@ import {
   LogOut
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { LECTURE_CULTURE_ATTITUDE } from './data/lecture_culture_attitude';
-import { LECTURE_RESPONSIBILITY } from './data/lecture_responsibility';
-import { LECTURE_PROFESSIONAL_CONDUCT } from './data/lecture_professional_conduct';
-import { LectureViewer } from './components/LectureViewer';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { JobDescription, Role, ProcessStep } from './types';
 import { JD_DATA, ROLES } from './data/hrData';
 import { PROCESS_STEPS, DEPARTMENTS } from './data/modelData';
-import { TRAINING_GROUPS, CULTURE_PILLARS, CORE_VALUES, ONBOARDING_CONTENT } from './data/trainingData';
-import { ACTION_PLAN_4_MONTHS } from './data/actionPlanData';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import LoginPage from './components/LoginPage';
 import { InterviewTab } from './components/InterviewTab';
 import { ProductsTab } from './components/ProductsTab';
 import { RecruitmentPlanTab } from './components/RecruitmentPlanTab';
 import { UserManagementTab } from './components/UserManagementTab';
 import { TaskManagementTab } from './components/TaskManagementTab';
+import { AccountManagementTab } from './components/AccountManagementTab';
+
+
 
 const GOOGLE_CLIENT_ID = '637002508826-b7jmlrenhbagrh6rjp4m4uq8n210fq9a.apps.googleusercontent.com';
 
-// --- Types ---
+const ModelTab = () => {
+  const [activeRole, setActiveRole] = useState('head');
+  const selectedRoleData = ROLES.find(r => r.id === activeRole) || ROLES[0];
 
-type TabType = 'model' | 'hr' | 'salary' | 'training' | 'business' | 'action-plan' | 'products' | 'users' | 'tasks';
+  return (
+    <div className="max-w-6xl mx-auto">
+      <Header />
+      <OrgChart activeRole={activeRole} setActiveRole={setActiveRole} />
+      <AnimatePresence mode="wait">
+        <RoleDetailPanel role={selectedRoleData} />
+      </AnimatePresence>
+      <WhySection />
+      <ProcessSection />
+      <ValueSection />
+    </div>
+  );
+};
+
+// --- Main App ---
+
+type TabType = 'model' | 'hr' | 'products' | 'users' | 'tasks' | 'accounts';
 
 // --- Components ---
 
@@ -369,19 +384,15 @@ const ValueSection = () => (
   </section>
 );
 
-// --- Main App ---
+
 
 const TAB_TO_PATH: Record<TabType, string> = {
   model: '/model',
   hr: '/hr',
-  salary: '/salary',
-  cost: '/cost',
-  training: '/training',
-  business: '/business',
-  'action-plan': '/action-plan',
   products: '/products',
   users: '/users',
   tasks: '/tasks',
+  accounts: '/accounts',
 };
 
 const Sidebar = ({
@@ -408,12 +419,9 @@ const Sidebar = ({
   const baseMenuItems = [
     { id: 'model', label: 'Mô hình Vận hành', icon: <Users className="w-5 h-5" /> },
     { id: 'hr', label: 'Nhân sự & JD', icon: <UserCog className="w-5 h-5" /> },
-    { id: 'salary', label: 'Lương & KPI', icon: <Wallet className="w-5 h-5" /> },
-    { id: 'training', label: 'Đào tạo & Văn hóa', icon: <GraduationCap className="w-5 h-5" /> },
-    { id: 'business', label: 'Kế hoạch kinh doanh', icon: <TrendingUp className="w-5 h-5" />, adminOnly: true },
-    { id: 'action-plan', label: 'Kế hoạch 4 tháng', icon: <Calendar className="w-5 h-5" />, adminOnly: true },
     { id: 'tasks', label: 'Quản lý công việc', icon: <CheckCircle2 className="w-5 h-5" /> },
     { id: 'users', label: 'Quản lý người dùng', icon: <UserCog className="w-5 h-5" />, adminOnly: true },
+    { id: 'accounts', label: 'Quản lý tài khoản', icon: <ShieldCheck className="w-5 h-5" />, adminOnly: true },
     { id: 'products', label: 'Sản phẩm & Dịch vụ', icon: <ShoppingCart className="w-5 h-5" /> },
   ];
 
@@ -478,7 +486,7 @@ const Sidebar = ({
       <div className="md:hidden flex items-center justify-between p-4 bg-white border-b border-slate-200 sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <Wifi className="w-6 h-6 text-blue-600" />
-          <span className="font-bold text-slate-800">Telecom Japan</span>
+          <span className="font-bold text-slate-800">Movads Japan</span>
         </div>
         <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-slate-600">
           {isOpen ? <X /> : <Menu />}
@@ -509,8 +517,8 @@ const Sidebar = ({
               <Wifi className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="font-bold text-lg leading-tight">Telecom</h2>
-              <p className="text-xs text-slate-400">Business Model</p>
+              <h2 className="font-bold text-lg leading-tight">Movads</h2>
+              <p className="text-xs text-slate-400">CRM & Marketing</p>
             </div>
           </div>
 
@@ -808,13 +816,7 @@ const HRTab = ({ selectedRole, setSelectedRole, setActiveTab, restricted, hrSubT
                             </p>
                           </div>
                         </div>
-                        <button
-                          onClick={() => setActiveTab('salary')}
-                          className="w-full md:w-auto px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all shadow-md hover:shadow-lg active:scale-95 flex items-center justify-center gap-2 shrink-0 mt-2 md:mt-0"
-                        >
-                          <DollarSign className="w-5 h-5" />
-                          <span>Xem Lương & KPI</span>
-                        </button>
+
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -864,6 +866,31 @@ const HRTab = ({ selectedRole, setSelectedRole, setActiveTab, restricted, hrSubT
                                   {kpi}
                                 </div>
                               ))}
+                            </div>
+                          </section>
+
+                          <section className="p-6 bg-gradient-to-br from-emerald-50 to-blue-50 rounded-2xl border border-emerald-100">
+                            <h4 className="flex items-center gap-2 font-bold text-slate-800 mb-4">
+                              <Wallet className="w-5 h-5 text-emerald-600" />
+                              Lương & KPI hiện tại
+                            </h4>
+                            <div className="space-y-3">
+                              <div className="flex justify-between items-center p-4 bg-white/80 rounded-xl border border-white">
+                                <span className="text-sm text-slate-500">Mức lương</span>
+                                <span className="font-bold text-slate-900 text-right">{JD_DATA[selectedRole].salaryRange}</span>
+                              </div>
+                              {JD_DATA[selectedRole].baseSalary && (
+                                <div className="flex justify-between items-center p-4 bg-white/80 rounded-xl border border-white">
+                                  <span className="text-sm text-slate-500">Lương cứng</span>
+                                  <span className="font-bold text-emerald-700 text-right">{JD_DATA[selectedRole].baseSalary}</span>
+                                </div>
+                              )}
+                              <div className="p-4 bg-blue-600/10 rounded-xl border border-blue-100">
+                                <span className="text-xs text-blue-700 font-bold uppercase block mb-2">Cách tính</span>
+                                <p className="text-sm text-blue-950 font-medium leading-relaxed">
+                                  {JD_DATA[selectedRole].salaryCalculation}
+                                </p>
+                              </div>
                             </div>
                           </section>
 
@@ -1135,816 +1162,7 @@ const SalaryTab = ({ selectedRole, setSelectedRole, setActiveTab, restricted }: 
 };
 
 
-const TrainingTab = ({ courseSlug, lectureSlug, lectureData }: { courseSlug?: string | null, lectureSlug?: string | null, lectureData?: any }) => {
-  const navigate = useNavigate();
-  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const [selectedLecture, setSelectedLecture] = useState<any | null>(null);
 
-  // Course Slug Mapping
-  const COURSE_MAP: Record<string, string> = {
-    'gioi-thieu': 'Giới thiệu công ty và mô hình doanh thu',
-    'co-cau': 'Cơ cấu tổ chức & Vai trò các phòng ban',
-    'noi-quy': 'Nội quy, quy trình báo cáo & bảo mật',
-    'marketing-ai': 'AI trong tối ưu nội dung & Marketing',
-    'sale-ai': 'Sử dụng AI hỗ trợ tư vấn & chốt đơn',
-    'data-ai': 'Tự động hóa báo cáo & quản lý dữ liệu bằng AI',
-  };
-
-  React.useEffect(() => {
-    if (lectureData) {
-      setSelectedLecture(lectureData);
-    } else if (courseSlug && COURSE_MAP[courseSlug]) {
-      setSelectedCourse(COURSE_MAP[courseSlug]);
-    } else {
-      setSelectedCourse(null);
-      setSelectedLecture(null);
-    }
-  }, [courseSlug, lectureData]);
-
-  if (selectedLecture) {
-    return (
-      <LectureViewer 
-        lecture={selectedLecture} 
-        onBack={() => navigate('/training')} 
-      />
-    );
-  }
-
-  if (selectedCourse) {
-    const data = ONBOARDING_CONTENT[selectedCourse];
-    if (!data) {
-      navigate('/training');
-      return null;
-    }
-
-    return (
-      <div className="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16">
-        <button
-          onClick={() => navigate('/training')}
-          className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 transition-colors mb-8 group font-medium"
-        >
-          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          Quay lại danh sách khóa học
-        </button>
-
-        <div className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200">
-          <div className="flex items-center gap-4 mb-8 pb-8 border-b border-slate-100">
-            <div className="p-4 bg-indigo-100 text-indigo-600 rounded-2xl">
-              <BookOpen className="w-8 h-8" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-1">Tài liệu đào tạo</p>
-              <h2 className="text-3xl font-bold text-slate-900">{data.title}</h2>
-            </div>
-          </div>
-          <div className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-p:text-slate-600 prose-li:text-slate-600">
-            {data.content}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-6xl mx-auto space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16">
-      <div className="mb-10 text-center flex flex-col items-center">
-        <div className="p-4 bg-indigo-100 text-indigo-600 rounded-full mb-6 shadow-sm">
-          <GraduationCap className="w-10 h-10" />
-        </div>
-        <h2 className="text-4xl font-bold text-slate-900 mb-4">
-          Hệ thống Đào tạo & Văn hoá
-        </h2>
-        <p className="text-slate-600 max-w-2xl text-lg relative">
-          Mô hình <span className="font-bold text-slate-800">"Học để làm được – Đo bằng hiệu quả – Thưởng theo giá trị"</span>.
-          Bám sát thực chiến từ Marketing, Sale, CSKH đến Kỹ thuật.
-        </p>
-      </div>
-
-      {/* Section 1: Khung chương trình đào tạo */}
-      <section className="space-y-8">
-        <div className="flex items-center gap-3 mb-8 border-b border-slate-200 pb-4">
-          <BookOpen className="w-8 h-8 text-blue-600" />
-          <h3 className="text-3xl font-bold text-slate-900">Khung chương trình Đào tạo</h3>
-        </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {TRAINING_GROUPS.map((group) => (
-            <div key={group.id} className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-              <div className="flex items-center justify-between mb-6">
-                <div className={`p-4 rounded-2xl shadow-sm ${group.lightColor}`}>
-                  {group.icon}
-                </div>
-                <div className="text-5xl font-black text-slate-100/60 drop-shadow-sm">{group.id}</div>
-              </div>
-              <h4 className="text-xl font-bold text-slate-900 mb-2">{group.title}</h4>
-              <p className="text-slate-500 text-sm mb-6 pb-4 border-b border-slate-100 min-h-[40px]">{group.desc}</p>
-              <ul className="space-y-3 flex-1">
-                {group.courses.map((course, idx) => {
-                  const hasContent = !!ONBOARDING_CONTENT[course];
-                  
-                  // Mapping specific courses to their slugs
-                  const lectureMap: Record<string, string> = {
-                    'Tư duy trách nhiệm: Không đổ lỗi, không né việc': 'trach-nhiem',
-                    'Văn hóa & Thái độ': 'van-hoa',
-                    'Tác phong làm việc chuyên nghiệp, có checklist': 'tac-phong',
-                  };
-                  
-                  // Reverse mapping for content
-                  const contentMap: Record<string, string> = {
-                    'Giới thiệu công ty và mô hình doanh thu': 'gioi-thieu',
-                    'Cơ cấu tổ chức & Vai trò các phòng ban': 'co-cau',
-                    'Nội quy, quy trình báo cáo & bảo mật': 'noi-quy',
-                    'AI trong tối ưu nội dung & Marketing': 'marketing-ai',
-                    'Sử dụng AI hỗ trợ tư vấn & chốt đơn': 'sale-ai',
-                    'Tự động hóa báo cáo & quản lý dữ liệu bằng AI': 'data-ai',
-                  };
-
-                  const lectureSlug = lectureMap[course];
-                  const contentSlug = contentMap[course];
-                  const isCultureGroup = group.id === 'E';
-
-                  return (
-                    <li
-                      key={idx}
-                      onClick={() => {
-                        if (lectureSlug) {
-                          navigate(`/training/lecture/${lectureSlug}`);
-                        } else if (isCultureGroup) {
-                          navigate(`/training/lecture/van-hoa`);
-                        } else if (contentSlug) {
-                          navigate(`/training/course/${contentSlug}`);
-                        }
-                      }}
-                      className={`flex items-start gap-3 text-sm font-medium transition-all ${
-                        (hasContent || isCultureGroup)
-                          ? 'text-indigo-600 cursor-pointer hover:translate-x-1 hover:text-indigo-800'
-                          : 'text-slate-700'
-                      }`}
-                    >
-                      <div className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${
-                        (hasContent || isCultureGroup) ? 'bg-indigo-400 animate-pulse' : 'bg-blue-400'
-                      }`} />
-                      <span className="leading-snug underline-offset-4 hover:underline decoration-indigo-300">
-                        {course}
-                        {(hasContent || isCultureGroup) && (
-                          <span className="ml-2 text-[10px] bg-indigo-100 px-1.5 py-0.5 rounded text-indigo-500 font-bold uppercase tracking-wider">
-                            Xem ngay
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 2: Trụ cột Văn hoá */}
-      <section className="py-4">
-        <div className="flex items-center gap-3 mb-8 border-b border-slate-200 pb-4">
-          <Star className="w-8 h-8 text-amber-500" />
-          <h3 className="text-3xl font-bold text-slate-900">6 Trụ cột Văn hoá Doanh nghiệp</h3>
-        </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          {CULTURE_PILLARS.map((pillar, i) => (
-            <div key={i} className="flex items-start gap-5 p-6 bg-amber-50/60 rounded-3xl border border-amber-100 hover:bg-amber-50 hover:shadow-md hover:border-amber-200 transition-all">
-              <div className="w-12 h-12 rounded-full bg-white text-amber-600 flex items-center justify-center font-bold shrink-0 text-xl shadow-sm border border-amber-100">
-                {i + 1}
-              </div>
-              <div className="pt-1">
-                <h4 className="font-bold text-slate-900 text-lg mb-2">{pillar.title}</h4>
-                <p className="text-slate-600 leading-relaxed text-sm">{pillar.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 3: Giá trị cốt lõi */}
-      <section className="bg-slate-900 text-white rounded-[2.5rem] p-10 lg:p-14 shadow-2xl relative overflow-hidden mt-12">
-        <div className="absolute right-0 top-0 opacity-10 pointer-events-none hidden md:block">
-          <Sparkles className="w-96 h-96 -translate-y-20 translate-x-10" />
-        </div>
-        <div className="relative z-10 max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h3 className="text-4xl font-bold mb-4">Bộ 5 Giá trị Cốt lõi</h3>
-            <p className="text-slate-400 text-lg italic tracking-wide">"Đúng sản phẩm – Đúng quy trình – Đúng trách nhiệm – Đúng kết quả"</p>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-6">
-            {CORE_VALUES.map((val) => (
-              <div key={val.id} className="bg-white/5 rounded-3xl p-6 border border-white/10 backdrop-blur-sm text-center hover:bg-white/10 transition-colors shadow-inner col-span-1">
-                <div className="text-amber-400 font-black text-2xl mb-3 drop-shadow-md">{val.title}</div>
-                <p className="text-slate-300 text-sm leading-snug">{val.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-const ActionPlanView = () => {
-  return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {ACTION_PLAN_4_MONTHS.map((plan, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
-            className="flex flex-col h-full"
-          >
-            {/* Month Header Card */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden h-full flex flex-col hover:shadow-xl transition-all duration-300">
-              <div className={`p-6 text-white relative overflow-hidden ${idx === 0 ? 'bg-gradient-to-br from-blue-600 to-indigo-700' :
-                idx === 1 ? 'bg-gradient-to-br from-emerald-600 to-teal-700' :
-                  idx === 2 ? 'bg-gradient-to-br from-amber-500 to-orange-600' :
-                    'bg-gradient-to-br from-indigo-700 to-purple-800'
-                }`}>
-                <div className="absolute right-[-10px] top-[-10px] opacity-10">
-                  {idx === 0 ? <Clock className="w-24 h-24" /> : <Rocket className="w-24 h-24" />}
-                </div>
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold tracking-widest uppercase opacity-80">{plan.label}</span>
-                    <span className="px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-bold uppercase">{plan.phase}</span>
-                  </div>
-                  <h3 className="text-2xl font-black">{plan.month}</h3>
-                </div>
-              </div>
-
-              <div className="p-6 flex-1 flex flex-col space-y-6">
-                <p className="text-slate-500 text-sm italic leading-relaxed">
-                  "{plan.description}"
-                </p>
-
-                <div className="space-y-6">
-                  {Object.entries(plan.actions).map(([key, action], aIdx) => (
-                    <div key={key} className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <div className={`p-1.5 rounded-lg ${action.color}`}>
-                          {React.cloneElement(action.icon as React.ReactElement, { className: 'w-4 h-4' })}
-                        </div>
-                        <h4 className="font-bold text-slate-800 text-sm">{action.title}</h4>
-                      </div>
-                      <ul className="space-y-2 ml-1">
-                        {action.items.map((item, iIdx) => (
-                          <li key={iIdx} className="flex items-start gap-2 text-[13px] text-slate-600 leading-tight">
-                            <div className="mt-1.5 w-1 h-1 rounded-full bg-slate-300 shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Summary Footer */}
-      <div className="bg-slate-900 rounded-[2.5rem] p-8 lg:p-12 text-white relative overflow-hidden shadow-2xl">
-        <div className="absolute right-0 top-0 opacity-10 pointer-events-none">
-          <TrendingUp className="w-64 h-64 translate-x-20 -translate-y-20" />
-        </div>
-        <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="space-y-2">
-            <p className="text-blue-400 text-xs font-bold uppercase tracking-widest">Thời gian áp dụng</p>
-            <p className="text-2xl font-bold">16/04 - 31/07</p>
-            <p className="text-slate-400 text-sm">Giai đoạn kiến tạo nền móng</p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-emerald-400 text-xs font-bold uppercase tracking-widest">Mục tiêu Quy mô</p>
-            <p className="text-2xl font-bold">10 Team full-stack</p>
-            <p className="text-slate-400 text-sm">50+ nhân sự được đào tạo chuẩn</p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-amber-400 text-xs font-bold uppercase tracking-widest">Sản phẩm trọng tâm</p>
-            <p className="text-2xl font-bold">SIM Data & Pocket WiFi</p>
-            <p className="text-slate-400 text-sm">Thị trường người Việt tại Nhật</p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-rose-400 text-xs font-bold uppercase tracking-widest">Cam kết văn hóa</p>
-            <p className="text-2xl font-bold">Hiệu quả & Tận tâm</p>
-            <p className="text-slate-400 text-sm">Đo lường bằng sự hài lòng khách</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ─── Business Plan Tab ───────────────────────────────────────────────────────
-
-const MASTER_PLAN_DATA = {
-  months: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
-  operations: {
-    teams: [1, 2, 4, 6, 8, 10, 10, 10, 10, 10, 10, 10],
-    newOrders: [200, 360, 640, 840, 960, 1000, 1000, 1000, 1000, 1000, 1000, 1000],
-    churnOrders: [0, 0, 0, 0, 0, 0, -200, -360, -640, -840, -960, -1000],
-    totalActive: [0, 200, 560, 1200, 2040, 3000, 3800, 4440, 4800, 4960, 5000, 5000],
-  },
-  grossRevenueByCohort: [310, 707, 1549, 2449, 3457, 4376, 5058, 5565, 5834, 5954, 5984, 5984],
-  netCostsToProvider: [81, 249, 549, 961, 1445, 1959, 2373, 2705, 2891, 2974, 2995, 2995],
-  operatingExpenses: {
-    marketing: [199, 358, 636, 835, 955, 994, 994, 994, 994, 994, 994, 994],
-    salary: [58, 116, 232, 348, 464, 580, 580, 580, 580, 580, 580, 580],
-    fixed: [70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70],
-    simRefill: [0, 0, 0, 0, 0, 0, 73, 131, 232, 305, 348, 363],
-    total: [327, 544, 938, 1253, 1489, 1644, 1717, 1775, 1877, 1949, 1993, 2007],
-  },
-  finalNetProfit: [-98, -86, 62, 234, 523, 773, 968, 1085, 1066, 1031, 996, 982],
-  finalProfitMargin: ['-31.6%', '-12.1%', '4.0%', '9.6%', '15.1%', '17.7%', '19.1%', '19.5%', '18.3%', '17.3%', '16.6%', '16.4%'],
-};
-
-const BRAND_INVESTMENT_DATA = {
-  items: [
-    { label: '1. Triển khai Website (Domain, Hosting, Dev)', values: [50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], color: 'text-indigo-600' },
-    { label: '2. Triển khai Mobile App (iOS/Android)', values: [150, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], color: 'text-indigo-600' },
-    { label: '3. Đầu tư Cơ sở vật chất (VP, Thiết bị)', values: [300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], color: 'text-indigo-600' },
-    { label: '4. Nhân sự Brand (Content, MKT - 20Tr/tháng)', values: [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20], color: 'text-amber-600' },
-  ]
-};
-
-function fmt(n: number) {
-  if (n === 0) return '0';
-  if (n < 0) return `(${Math.abs(n).toLocaleString('vi-VN')})`;
-  return `+${n.toLocaleString('vi-VN')}`;
-}
-function fmtPos(n: number) {
-  return n.toLocaleString('vi-VN');
-}
-
-// Helper handles dynamic financial calculations for any given data set
-const calculateFinancials = (d: any) => {
-  const opProfitArray = d.months.map((_, i: number) => d.grossRevenueByCohort[i] - d.netCostsToProvider[i] - d.operatingExpenses.total[i]);
-
-  let cumOpProfit = 0;
-  const kpiBonusArray = opProfitArray.map((p, i) => {
-    cumOpProfit += p;
-    return cumOpProfit > 0 ? Math.round(d.grossRevenueByCohort[i] * 0.05) : 0;
-  });
-
-  const pbtArray = opProfitArray.map((p, i) => p - kpiBonusArray[i]);
-
-  let cumPBT = 0;
-  let cumTaxPaid = 0;
-  const taxArray = pbtArray.map((pbt) => {
-    cumPBT += pbt;
-    if (cumPBT > 0) {
-      const totalTaxDue = Math.round(cumPBT * 0.2);
-      const taxThisMonth = Math.max(0, totalTaxDue - cumTaxPaid);
-      cumTaxPaid += taxThisMonth;
-      return taxThisMonth;
-    }
-    return 0;
-  });
-
-  const patArray = pbtArray.map((pbt, i) => pbt - taxArray[i]);
-
-  const patMarginArray = patArray.map((pat, i) => {
-    const rev = d.grossRevenueByCohort[i];
-    return rev > 0 ? ((pat / rev) * 100).toFixed(1) + '%' : '0%';
-  });
-
-  return { opProfitArray, kpiBonusArray, pbtArray, taxArray, patArray, patMarginArray };
-};
-
-const FinancialMasterTable = ({ title, data: d, results, badge, badgeColor }: { title: string, data: any, results: any, badge?: string, badgeColor?: string }) => {
-  const months = d.months;
-  const sectionHeaderClass = 'bg-slate-800 text-white text-xs font-bold uppercase tracking-wider';
-  const cellClass = 'text-center text-sm font-medium tabular-nums whitespace-nowrap';
-  const totalCellClass = 'text-center text-sm font-bold tabular-nums whitespace-nowrap bg-slate-50';
-  const { opProfitArray, kpiBonusArray, pbtArray, taxArray, patArray, patMarginArray } = results;
-
-  return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
-      <div className="p-6 border-b border-slate-100 bg-gradient-to-r from-slate-900 to-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <BarChart3 className="w-6 h-6 text-blue-400" />
-          <h3 className="text-xl font-bold text-white">{title}</h3>
-        </div>
-        {badge && (
-          <span className={`px-4 py-1.5 rounded-full text-xs font-bold text-white uppercase tracking-widest shadow-lg ${badgeColor || 'bg-blue-600'}`}>
-            {badge}
-          </span>
-        )}
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse min-w-[900px]">
-          <thead>
-            <tr>
-              <th className="text-left px-4 py-3 text-xs font-bold text-slate-600 bg-slate-50 border-b border-r border-slate-200 w-64 sticky left-0 z-10">Chỉ số quản trị (Triệu VNĐ)</th>
-              {months.map((m: string) => (
-                <th key={m} className="px-3 py-3 text-center text-xs font-bold text-blue-700 bg-blue-50 border-b border-slate-200 min-w-[72px]">{m}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {/* I. Vận hành */}
-            <tr>
-              <td colSpan={13} className={`px-4 py-2 ${sectionHeaderClass}`}>
-                I. Chỉ số vận hành
-              </td>
-            </tr>
-            {[
-              { label: '1. Quy mô nhân sự (Số Team)', data: d.operations.teams, suffix: ' team' },
-              { label: '2. Số đơn mới chốt', data: d.operations.newOrders },
-              { label: '3. Khách rụng (Hết hạn 6 tháng)', data: d.operations.churnOrders, negative: true },
-              { label: '4. Tổng khách cũ đang đóng cước', data: d.operations.totalActive, bold: true },
-            ].map((row, i) => (
-              <tr key={i} className={`border-b border-slate-100 hover:bg-slate-50/50 transition-colors ${row.bold ? 'bg-blue-50/40' : ''}`}>
-                <td className={`px-4 py-2.5 text-slate-700 border-r border-slate-100 sticky left-0 bg-white text-[13px] ${row.bold ? 'font-semibold bg-blue-50/40' : ''}`}>{row.label}</td>
-                {row.data.map((v: number, mi: number) => (
-                  <td key={mi} className={`${cellClass} py-2.5 px-2 ${v < 0 ? 'text-red-500' : row.bold ? 'text-blue-700 font-semibold' : 'text-slate-700'}`}>
-                    {v < 0 ? `(${Math.abs(v).toLocaleString()})` : v === 0 ? '—' : fmtPos(v)}{row.suffix || ''}
-                  </td>
-                ))}
-              </tr>
-            ))}
-
-            {/* II. Doanh thu */}
-            <tr>
-              <td colSpan={13} className={`px-4 py-2 ${sectionHeaderClass}`}>
-                II. Tổng doanh thu thu từ khách hàng (Thu tiền) [A]
-              </td>
-            </tr>
-            <tr className="border-b border-slate-100 bg-indigo-50/30 hover:bg-indigo-50/50 transition-colors">
-              <td className="px-4 py-2.5 text-indigo-800 font-semibold border-r border-slate-100 sticky left-0 bg-indigo-50/30 text-[13px]">Tổng tiền thực thu</td>
-              {d.grossRevenueByCohort.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 text-indigo-700 font-semibold`}>{fmtPos(v)}</td>
-              ))}
-            </tr>
-
-            {/* III. Chi phí nét */}
-            <tr>
-              <td colSpan={13} className={`px-4 py-2 ${sectionHeaderClass}`}>
-                III. Chi phí nét trả nhà mạng (Gốc/COGS) [B]
-              </td>
-            </tr>
-            <tr className="border-b border-slate-100 bg-red-50/20 hover:bg-red-50/40 transition-colors">
-              <td className="px-4 py-2.5 text-red-800 font-semibold border-r border-slate-100 sticky left-0 bg-red-50/20 text-[13px]">Tổng phí trả nhà mạng</td>
-              {d.netCostsToProvider.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 text-red-600`}>{v === 0 ? '—' : fmtPos(v)}</td>
-              ))}
-            </tr>
-
-            {/* IV. Chi phí vận hành */}
-            <tr>
-              <td colSpan={13} className={`px-4 py-2 ${sectionHeaderClass}`}>
-                IV. Chi phí vận hành & Marketing (Cash Out) [C]
-              </td>
-            </tr>
-            {[
-              { label: '1. Ngân sách MKT (Tiền chạy QC)', data: d.operatingExpenses.marketing },
-              { label: '2. Lương các Team (58tr/Team)', data: d.operatingExpenses.salary },
-              { label: '3. Chi phí Cố định (VP, Kế toán…)', data: d.operatingExpenses.fixed },
-              { label: '4. Phí cấp lại SIM (Xoay vòng phôi)', data: d.operatingExpenses.simRefill },
-            ].map((row, i) => (
-              <tr key={i} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
-                <td className="px-4 py-2.5 text-slate-700 border-r border-slate-100 sticky left-0 bg-white text-[13px]">{row.label}</td>
-                {row.data.map((v: number, mi: number) => (
-                  <td key={mi} className={`${cellClass} py-2.5 px-2 text-red-600`}>{v === 0 ? '—' : fmtPos(v)}</td>
-                ))}
-              </tr>
-            ))}
-            <tr className="border-b-2 border-red-200 bg-red-50/40">
-              <td className="px-4 py-3 text-red-800 font-bold border-r border-slate-100 sticky left-0 bg-red-50/40 text-[13px]">Tổng chi vận hành [C]</td>
-              {d.operatingExpenses.total.map((v: number, mi: number) => (
-                <td key={mi} className={`${totalCellClass} py-3 px-2 text-red-700 bg-red-50/40`}>{fmtPos(v)}</td>
-              ))}
-            </tr>
-
-            {/* V. Hiệu quả */}
-            <tr>
-              <td colSpan={13} className={`px-4 py-2 ${sectionHeaderClass} bg-emerald-800`}>
-                V. Hiệu quả quản trị dòng tiền cuối cùng
-              </td>
-            </tr>
-            <tr className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-              <td className="px-4 py-2.5 text-slate-700 border-r border-slate-100 sticky left-0 bg-white text-[13px]">1. Lợi nhuận vận hành (A - B - C)</td>
-              {opProfitArray.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 ${v < 0 ? 'text-red-500' : 'text-emerald-700'}`}>{fmt(v)}</td>
-              ))}
-            </tr>
-            <tr className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-              <td className="px-4 py-2.5 text-slate-700 border-r border-slate-100 sticky left-0 bg-white text-[13px]">2. Thưởng KPI (5% Doanh thu | Khi lãi lũy kế)</td>
-              {kpiBonusArray.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 text-rose-600`}>{v === 0 ? '—' : `(${fmtPos(v)})`}</td>
-              ))}
-            </tr>
-            <tr className="border-b border-slate-100 bg-blue-50/30 hover:bg-blue-50/50 transition-colors">
-              <td className="px-4 py-2.5 text-blue-800 font-semibold border-r border-slate-100 sticky left-0 bg-blue-50/30 text-[13px]">3. Lợi nhuận trước thuế TNDN (Lũy kế bù lỗ)</td>
-              {pbtArray.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 ${v < 0 ? 'text-red-500' : 'text-blue-700'}`}>{fmt(v)}</td>
-              ))}
-            </tr>
-            <tr className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-              <td className="px-4 py-2.5 text-slate-700 border-r border-slate-100 sticky left-0 bg-white text-[13px]">4. Thuế TNDN (20% trên lãi lũy kế)</td>
-              {taxArray.map((v: number, mi: number) => (
-                <td key={mi} className={`${cellClass} py-2.5 px-2 text-rose-600`}>{v === 0 ? '—' : `(${fmtPos(v)})`}</td>
-              ))}
-            </tr>
-            <tr className="border-b border-emerald-200 bg-emerald-900 shadow-inner">
-              <td className="px-4 py-4 text-white font-bold border-r border-emerald-700 sticky left-0 bg-emerald-900 text-[14px]">LỢI NHUẬN RÒNG SAU THUẾ TNDN</td>
-              {patArray.map((v: number, mi: number) => (
-                <td key={mi} className="text-center py-4 px-2 text-emerald-400 font-black text-base tabular-nums whitespace-nowrap">
-                  {fmt(v)}
-                </td>
-              ))}
-            </tr>
-            <tr className="bg-emerald-800/90 h-12">
-              <td className="px-4 py-2 text-emerald-100 font-semibold border-r border-emerald-700 sticky left-0 bg-emerald-800/90 text-[13px]">Biên lợi nhuận ròng / Doanh thu</td>
-              {patMarginArray.map((v: string, mi: number) => (
-                <td key={mi} className="text-center py-2 px-2 text-amber-300 font-bold text-sm whitespace-nowrap">{v}</td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-const InvestmentTable = ({ data }: { data: typeof BRAND_INVESTMENT_DATA }) => {
-  const months = MASTER_PLAN_DATA.months;
-
-  const calculateTotal = (values: number[]) => values.reduce((sum, v) => sum + v, 0);
-  const grandTotal = data.items.reduce((sum, item) => sum + calculateTotal(item.values), 0);
-
-  return (
-    <div className="bg-white rounded-3xl border border-indigo-100 shadow-xl overflow-hidden">
-      <div className="p-6 border-b border-indigo-50 bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-900 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="w-6 h-6 text-indigo-300" />
-          <div>
-            <h3 className="text-xl font-bold text-white">Ngân Sách Đầu Tư Thương Hiệu & Cơ Sở Vật Chất</h3>
-            <p className="text-indigo-200 text-xs mt-0.5">Khoản chi đầu tư (CAPEX) — Theo dõi độc lập với kịch bản vận hành</p>
-          </div>
-        </div>
-        <div className="bg-white/10 px-4 py-2 rounded-2xl flex items-center gap-3 border border-white/10 backdrop-blur-sm">
-          <span className="text-indigo-200 text-xs font-bold uppercase tracking-wider">Tổng mức đầu tư dự kiến:</span>
-          <span className="text-xl font-black text-white">{grandTotal.toLocaleString('vi-VN')} Tr</span>
-        </div>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse min-w-[900px]">
-          <thead>
-            <tr className="bg-indigo-50/50">
-              <th className="text-left px-5 py-4 text-xs font-bold text-indigo-900 border-b border-r border-indigo-100 w-80 sticky left-0 z-10 bg-white shadow-[2px_0_5px_rgba(0,0,0,0.05)]">Hạng mục đầu tư</th>
-              {months.map((m) => (
-                <th key={m} className="px-3 py-4 text-center text-xs font-bold text-indigo-700 border-b border-indigo-100 min-w-[72px]">{m}</th>
-              ))}
-              <th className="px-4 py-4 text-center text-xs font-bold text-white bg-indigo-600 border-b border-indigo-700 min-w-[100px] sticky right-0 z-10">TỔNG CỘNG</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((item, idx) => (
-              <tr key={idx} className="border-b border-indigo-50 hover:bg-slate-50 transition-colors">
-                <td className="px-5 py-4 text-slate-800 font-semibold border-r border-indigo-50 sticky left-0 bg-white z-10 shadow-[1px_0_3px_rgba(0,0,0,0.02)]">{item.label}</td>
-                {item.values.map((v, mi) => (
-                  <td key={mi} className={`text-center py-4 px-2 tabular-nums text-sm font-medium ${item.color}`}>
-                    {v === 0 ? <span className="text-slate-200">—</span> : v.toLocaleString('vi-VN')}
-                  </td>
-                ))}
-                <td className="text-center py-4 px-2 font-bold bg-indigo-50/50 border-l border-indigo-100 sticky right-0 z-10 backdrop-blur-sm">
-                  {calculateTotal(item.values).toLocaleString('vi-VN')}
-                </td>
-              </tr>
-            ))}
-            <tr className="bg-indigo-900 text-white font-bold">
-              <td className="px-5 py-4 border-r border-indigo-700 sticky left-0 bg-indigo-900">TỔNG CHI THEO THÁNG</td>
-              {months.map((_, mi) => {
-                const monthSum = data.items.reduce((sum, item) => sum + item.values[mi], 0);
-                return (
-                  <td key={mi} className="text-center py-4 px-2 tabular-nums">
-                    {monthSum === 0 ? '—' : monthSum.toLocaleString('vi-VN')}
-                  </td>
-                );
-              })}
-              <td className="text-center py-4 px-2 font-black text-amber-300 sticky right-0 bg-indigo-950">
-                {grandTotal.toLocaleString('vi-VN')}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-const BusinessPlanTab = ({ initialSubTab }: { initialSubTab?: 'finance' | 'action' }) => {
-  // Define Scenario 1: Marketing cost is 20% of monthly revenue
-  const d1 = JSON.parse(JSON.stringify(MASTER_PLAN_DATA));
-  d1.operatingExpenses.marketing = d1.grossRevenueByCohort.map((v: number) => Math.round(v * 0.2));
-  d1.operatingExpenses.total = d1.months.map((_: any, i: number) =>
-    d1.operatingExpenses.marketing[i] +
-    d1.operatingExpenses.salary[i] +
-    d1.operatingExpenses.fixed[i] +
-    d1.operatingExpenses.simRefill[i]
-  );
-  const results1 = calculateFinancials(d1);
-
-  // Define Scenario 2: Marketing cost is reduced to flat 10% of monthly revenue
-  const SCENARIO_2_DATA = JSON.parse(JSON.stringify(MASTER_PLAN_DATA));
-  SCENARIO_2_DATA.operatingExpenses.marketing = SCENARIO_2_DATA.grossRevenueByCohort.map((v: number) => Math.round(v * 0.1));
-  SCENARIO_2_DATA.operatingExpenses.total = SCENARIO_2_DATA.months.map((_: any, i: number) =>
-    SCENARIO_2_DATA.operatingExpenses.marketing[i] +
-    SCENARIO_2_DATA.operatingExpenses.salary[i] +
-    SCENARIO_2_DATA.operatingExpenses.fixed[i] +
-    SCENARIO_2_DATA.operatingExpenses.simRefill[i]
-  );
-
-  const results2 = calculateFinancials(SCENARIO_2_DATA);
-
-  const navigate = useNavigate();
-  const [activeSubTab, setActiveSubTab] = useState<'finance' | 'action'>(initialSubTab || 'finance');
-
-  // Sync state with prop if it changes via URL
-  React.useEffect(() => {
-    if (initialSubTab) setActiveSubTab(initialSubTab);
-  }, [initialSubTab]);
-
-  return (
-    <div className="max-w-full mx-auto space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16">
-      {/* Header */}
-      <div className="text-center flex flex-col items-center mb-4">
-        <div className="p-4 bg-emerald-100 text-emerald-600 rounded-full mb-6 shadow-sm">
-          <TrendingUp className="w-10 h-10" />
-        </div>
-        <h2 className="text-4xl font-bold text-slate-900 mb-4">Kế hoạch Kinh doanh</h2>
-        <p className="text-slate-600 max-w-3xl text-lg">
-          Chiến lược vận hành và Dự báo tài chính <span className="font-bold text-slate-800">Sky Mobile Japan</span>.
-        </p>
-
-        {/* Sub-tab Navigation */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-2xl mt-8 w-fit">
-          <button
-            onClick={() => navigate('/business')}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeSubTab === 'finance'
-              ? 'bg-white text-blue-600 shadow-sm'
-              : 'text-slate-500 hover:text-slate-700'
-              }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            Dự báo Tài chính
-          </button>
-          <button
-            onClick={() => navigate('/action-plan')}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeSubTab === 'action'
-              ? 'bg-white text-blue-600 shadow-sm'
-              : 'text-slate-500 hover:text-slate-700'
-              }`}
-          >
-            <Calendar className="w-4 h-4" />
-            Kế hoạch 4 tháng
-          </button>
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        {activeSubTab === 'finance' ? (
-          <motion.div
-            key="finance"
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 10 }}
-            className="space-y-16"
-          >
-            {/* Part 1: Brand Investment Table (CAPEX) */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-8 bg-indigo-600 rounded-full" />
-                <h4 className="text-2xl font-bold text-slate-800">Phần 1: Ngân sách đầu tư thương hiệu & Cơ sở vật chất</h4>
-              </div>
-              <InvestmentTable data={BRAND_INVESTMENT_DATA} />
-            </div>
-
-            {/* Comparison Divider */}
-            <div className="py-8 flex items-center gap-4">
-              <div className="flex-1 h-px bg-slate-200" />
-              <div className="px-6 py-2 bg-slate-100 rounded-full text-slate-500 text-sm font-bold uppercase tracking-widest">Phần 2: Kịch bản kinh doanh vận hành (OPEX)</div>
-              <div className="flex-1 h-px bg-slate-200" />
-            </div>
-
-            {/* Table 1: Original */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-8 bg-blue-600 rounded-full" />
-                <h4 className="text-2xl font-bold text-slate-800">Phương án 1: Kế hoạch kinh doanh dựa trên phương án chi phí Marketing chiếm 20% doanh thu</h4>
-              </div>
-              <FinancialMasterTable title="Bảng Dự Toán Phương Án 1" data={d1} results={results1} badge="MKT 20%" badgeColor="bg-blue-600" />
-            </div>
-
-            {/* Table 2: Scenario 2 */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-8 bg-emerald-600 rounded-full" />
-                <h4 className="text-2xl font-bold text-slate-800">Phương án 2: Tối ưu Marketing (10% Doanh thu)</h4>
-              </div>
-              <FinancialMasterTable title="Bảng Dự Toán Phương Án 2" data={SCENARIO_2_DATA} results={results2} badge="TỐI ƯU MKT" badgeColor="bg-emerald-600" />
-            </div>
-
-            {/* Summary comparison cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-16">
-              {[
-                { label: 'LN Sau Thuế (PA 1)', value: `~${results1.patArray[11].toLocaleString('vi-VN')} Tr`, sub: 'Giai đoạn ổn định (MKT 20%)', color: 'bg-blue-600', icon: <TrendingUp className="w-6 h-6" /> },
-                { label: 'LN Sau Thuế (PA 2)', value: `~${results2.patArray[11].toLocaleString('vi-VN')} Tr`, sub: 'Giai đoạn ổn định (MKT 10%)', color: 'bg-emerald-600', icon: <TrendingUp className="w-6 h-6" /> },
-                { label: 'Chênh lệch lợi nhuận', value: `+${(results2.patArray[11] - results1.patArray[11]).toLocaleString('vi-VN')} Tr`, sub: 'Mỗi tháng khi tối ưu MKT', color: 'bg-amber-600', icon: <TrendingUp className="w-6 h-6" /> },
-                { label: 'Biên LN PA2 ổn định', value: results2.patMarginArray[11], sub: 'Hiệu suất vận hành tối đa', color: 'bg-indigo-600', icon: <BarChart3 className="w-6 h-6" /> },
-              ].map((card, i) => (
-                <div key={i} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                  <div className={`p-3 rounded-xl w-fit mb-4 text-white ${card.color}`}>{card.icon}</div>
-                  <p className="text-xs text-slate-500 mb-1">{card.label}</p>
-                  <p className="text-3xl font-black text-slate-900">{card.value}</p>
-                  <p className="text-xs text-slate-400 mt-1">{card.sub}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* 3 management insights */}
-            <div className="space-y-6 mt-16">
-              <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-                <Star className="w-7 h-7 text-amber-500" />
-                <h3 className="text-2xl font-bold text-slate-900">3 Điểm sáng Quản trị từ Master Plan</h3>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {[
-                  {
-                    num: '01',
-                    title: 'Giai đoạn "Thung lũng chết" T1 - T2',
-                    color: 'from-blue-600 to-indigo-700',
-                    highlight: '-98 triệu VNĐ trong tháng đầu',
-                    body: 'Do chi phí Marketing và lương đội ngũ được chi trả ngay từ đầu trong khi doanh thu tích lũy chưa đủ lớn, dòng tiền sẽ âm nhẹ trong 2 tháng đầu. Đây là giai đoạn đầu tư nền móng cực kỳ quan trọng.',
-                    tag: 'Đầu tư chiến lược',
-                  },
-                  {
-                    num: '02',
-                    title: 'Điểm hòa vốn và Bùng nổ từ Tháng 4',
-                    color: 'from-emerald-600 to-teal-700',
-                    highlight: 'Bầu trời lợi nhuận sau bù lỗ',
-                    body: 'Từ tháng thứ 4, sau khi đã bù xong các khoản lỗ vận hành ban đầu, hệ thống bắt đầu trích thưởng KPI 5% và thực hiện nghĩa vụ thuế 20%, dòng tiền thực nhận vẫn cực kỳ mạnh mẽ.',
-                    tag: 'Thu hoạch quả ngọt',
-                  },
-                  {
-                    num: '03',
-                    title: 'Cơ chế "Payback" nhanh và biên LN thực',
-                    color: 'from-amber-500 to-orange-600',
-                    highlight: `Biên LN ròng thực ~${results2.patMarginArray[11]}`,
-                    body: 'Nhờ tối ưu hóa phí đầu vào và tập trung vào các dòng sản phẩm có biên lợi nhuận cao, tỷ suất lợi nhuận sau cùng (đã trừ mọi chi phí vận hành, KPI và Thuế) duy trì mức cực kỳ ấn tượng.',
-                    tag: 'Mô hình tối ưu',
-                  },
-                ].map((item, i) => (
-                  <div key={i} className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
-                    <div className={`p-6 text-white bg-gradient-to-br ${item.color} relative overflow-hidden`}>
-                      <div className="absolute right-4 top-2 font-black text-8xl opacity-10 select-none">{item.num}</div>
-                      <div className="relative z-10">
-                        <span className="text-xs font-bold tracking-widest opacity-80 uppercase">Điểm sáng {item.num}</span>
-                        <h4 className="text-lg font-bold mt-2 leading-snug">{item.title}</h4>
-                        <span className="mt-3 inline-block px-3 py-1 bg-white/20 rounded-full text-sm font-semibold">{item.highlight}</span>
-                      </div>
-                    </div>
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <p className="text-slate-600 text-sm leading-relaxed">
-                        {item.body} <span className="font-bold text-slate-900">{item.tag}</span>.
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="action"
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 10 }}
-          >
-            <ActionPlanView />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Assumptions footnote */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex items-start gap-4">
-        <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
-        <div className="text-sm text-slate-600 space-y-1">
-          <p className="font-bold text-slate-800">Giả định tính toán thực tế (Cập nhật lịch trình dòng tiền)</p>
-          <p>• Phí thu khách hàng: Month 1: 9.980 JPY | Month 2-6: 4.980 JPY | Hoa hồng nhà mạng (M3): 6.000 JPY</p>
-          <p>• Phí trả nhà mạng: Month 1-6: 3.500 JPY (Dock) | Month 7+: 3.880 JPY</p>
-          <p>• Marketing & Vận hành: Mkt 1st Month (6.252 JPY) | Lương 58tr/Team | Định mức LN tính theo chu kỳ 6 tháng.</p>
-          <p>• Tất cả số liệu đã làm tròn. Mô hình dựa trên giả định 70% Dock – 30% SIM và tỷ giá 165 VNĐ/JPY.</p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -2022,9 +1240,13 @@ function AppContent() {
   const { pathname } = useLocation();
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
 
-  let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
+  let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3006');
   if (API_BASE_URL === '/') API_BASE_URL = '';
-  else if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
+  else {
+    if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
+    // Tự động bỏ /api ở cuối nếu có vì code đã cộng thêm /api phía sau
+    if (API_BASE_URL.endsWith('/api')) API_BASE_URL = API_BASE_URL.slice(0, -4);
+  }
 
   useEffect(() => {
     const fetchPerms = async () => {
@@ -2050,7 +1272,7 @@ function AppContent() {
   // /model/sales-mkt/marketing → model, dept='sales-mkt', team='marketing'
   // /hr                 → hr, sub='jd'
   // /hr/interview       → hr, sub='interview'
-  // /salary /cost /training → respective tabs
+  // /products /users /tasks /accounts → respective tabs
 
   const pathParts = pathname.replace(/^\//, '').split('/');
   const rootSeg = pathParts[0] || 'model';
@@ -2058,9 +1280,8 @@ function AppContent() {
   const teamSeg = pathParts[2] || '';
 
   const PATH_TO_TAB: Record<string, TabType> = {
-    model: 'model', hr: 'hr', salary: 'salary', cost: 'cost', training: 'training',
-    business: 'business', 'action-plan': 'action-plan', products: 'products',
-    users: 'users', tasks: 'tasks'
+    model: 'model', hr: 'hr',
+    products: 'products', users: 'users', tasks: 'tasks', accounts: 'accounts'
   };
   const DEPT_IDS = ['sales-mkt', 'comms-dept', 'hr-dept', 'finance-dept', 'technical'];
 
@@ -2070,18 +1291,13 @@ function AppContent() {
     activeDept === 'sales-mkt' && ['marketing', 'sale', 'cskh'].includes(teamSeg)
       ? teamSeg as 'marketing' | 'sale' | 'cskh'
       : null;
-  const trainingCourseSlug = activeTab === 'training' ? subSeg : null;
-  const trainingLectureSlug = activeTab === 'training' ? teamSeg : null;
+
 
   const hrSubTab = activeTab === 'hr' 
     ? (subSeg === 'interview' ? 'interview' : (subSeg === 'plan' ? 'plan' : 'jd')) 
     : 'jd';
 
-  const LECTURE_SLUGS: Record<string, any> = {
-    'van-hoa': LECTURE_CULTURE_ATTITUDE,
-    'trach-nhiem': LECTURE_RESPONSIBILITY,
-    'tac-phong': LECTURE_PROFESSIONAL_CONDUCT,
-  };
+
 
   const internalRoleId = user?.role ? (ROLE_MAPPING[user.role] || 'guest') : null;
   const isAdmin = internalRoleId === 'admin';
@@ -2893,26 +2109,11 @@ function AppContent() {
                       user={user}
                     />
                   )}
-                  {activeTab === 'salary' && (
-                    <SalaryTab
-                      selectedRole={restrictedView ? internalRoleId : activeRole}
-                      setSelectedRole={restrictedView ? () => { } : setActiveRole}
-                      setActiveTab={goToTab}
-                      restricted={restrictedView}
-                    />
-                  )}
-                  {activeTab === 'training' && (
-                    <TrainingTab 
-                      courseSlug={subSeg === 'course' ? teamSeg : null}
-                      lectureSlug={subSeg === 'lecture' ? teamSeg : null}
-                      lectureData={subSeg === 'lecture' ? LECTURE_SLUGS[teamSeg] : null}
-                    />
-                  )}
-                  {activeTab === 'business' && <BusinessPlanTab initialSubTab="finance" />}
-                  {activeTab === 'action-plan' && <BusinessPlanTab initialSubTab="action" />}
+
                   {activeTab === 'tasks' && <TaskManagementTab currentUser={user} />}
                   {activeTab === 'products' && <ProductsTab />}
                   {activeTab === 'users' && <UserManagementTab />}
+                  {activeTab === 'accounts' && <AccountManagementTab />}
                 </>
               )}
             </motion.div>

@@ -14,6 +14,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { API_BASE_URL } from '../apiConfig';
 import { JD_DATA } from '../data/hrData';
 
 interface RecruitmentPlan {
@@ -83,9 +84,6 @@ export const RecruitmentPlanTab: React.FC<RecruitmentPlanTabProps> = ({ user }) 
     note: ''
   });
 
-  let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
-  if (API_BASE_URL === '/') API_BASE_URL = '';
-  else if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
 
   const fetchData = async () => {
     setIsLoading(true);

@@ -19,7 +19,7 @@ export const SUB_PRODUCTS_DATA: Record<string, SubProductDetails> = {
   'wifi-co-dinh': {
     tables: [
       {
-        title: 'Bộ Phát WiFi Tốc Độ Cao (Website SkyMobile)',
+        title: 'Bộ Phát WiFi Tốc Độ Cao (Website Movads)',
         headers: ['Sản phẩm', 'Giá bán (Hàng tháng) Giá gốc', 'Thương hiệu/Ghi chú'],
         rows: [
           ['SPEED WI-FI HOME 5G L13', '4,980 ¥ (Giá gốc: 5,200 ¥)', 'AU - Dòng cố định 5G, cắm điện dùng ngay.'],
@@ -31,7 +31,7 @@ export const SUB_PRODUCTS_DATA: Record<string, SubProductDetails> = {
   'dien-thoai-mtb': {
     tables: [
       {
-        title: 'Điện Thoại Nhập Khẩu (Website SkyMobile)',
+        title: 'Điện Thoại Nhập Khẩu (Website Movads)',
         headers: ['Sản phẩm', 'Giá bán Giá gốc', 'Tình trạng', 'Cấu hình nổi bật'],
         rows: [
           ['iPhone 13 Pro Max 128GB', '110,000 ¥ (Giá gốc: 120,000 ¥)', 'Cũ Đẹp (-8%)', 'Apple, Camera chuyên nghiệp, pin trâu.'],
@@ -43,7 +43,7 @@ export const SUB_PRODUCTS_DATA: Record<string, SubProductDetails> = {
   'wifi-cam-tay': {
     tables: [
       {
-        title: 'Bảng Giá Pocket WiFi (Website SkyMobile)',
+        title: 'Bảng Giá Pocket WiFi (Website Movads)',
         headers: ['Sản phẩm', 'Giá bán (Hàng tháng)', 'Đặc điểm'],
         rows: [
           ['GlocalMe UPP U20 4G', '4,500 ¥', 'Giải pháp WiFi 4G di động kết nối linh hoạt, Data Only.']
@@ -64,7 +64,7 @@ export const SUB_PRODUCTS_DATA: Record<string, SubProductDetails> = {
   'sim-data': {
     tables: [
       {
-        title: 'SIM DATA 5G Bán Chạy Nhất (Website SkyMobile)',
+        title: 'SIM DATA 5G Bán Chạy Nhất (Website Movads)',
         headers: ['Sản phẩm', 'Giá khuyến mãi Giá gốc', 'Ghi chú'],
         rows: [
           ['SIM DATA 5G SOFTBANK UNLIMITED', '4,950 ¥ (Giá gốc 5,280 ¥)', '30 Ngày, 5G, Tốc độ cao không giới hạn.'],

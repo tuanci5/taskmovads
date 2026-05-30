@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { API_BASE_URL } from '../apiConfig';
 import { X, UserPlus, FileText, Phone, Briefcase, Calendar, Link as LinkIcon, Usb, Clock } from 'lucide-react';
 import { Candidate } from './CandidateEvalModal';
 import { crmJD } from '../data/positions/crm/jd';
@@ -25,11 +26,6 @@ interface Props {
   appsScriptUrl?: string; // Deprecated, kept for backward compatibility
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
-if (API_BASE_URL && API_BASE_URL.endsWith('/')) {
-  // Ensure no trailing slash
-  // But since we are using relative path in prod, '' is better.
-}
 
 
 const POSITION_OPTIONS = [

@@ -14,14 +14,16 @@ interface LoginPageProps {
   onLoginSuccess: (user: any) => void;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3001' : '');
+let API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3006' : '');
+if (API_BASE_URL.endsWith('/')) API_BASE_URL = API_BASE_URL.slice(0, -1);
+if (API_BASE_URL.endsWith('/api')) API_BASE_URL = API_BASE_URL.slice(0, -4);
 
 // ── Dev-only demo accounts ──────────────────────────────────────────────────
 const DEV_ACCOUNTS = [
   {
     label: 'Quản trị (System Admin)',
     user: {
-      email: 'admin@skymobile.dev',
+      email: 'admin@movads.vn',
       name: 'System Administrator',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=AD&backgroundColor=3b82f6&textColor=ffffff',
       role: 'Quản trị',
@@ -30,7 +32,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Trưởng nhóm Marketing',
     user: {
-      email: 'mkt_lead@skymobile.dev',
+      email: 'mkt_lead@movads.vn',
       name: 'Marketing Lead',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=ML&backgroundColor=8b5cf6&textColor=ffffff',
       role: 'Trưởng nhóm Marketing',
@@ -39,7 +41,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Trưởng nhóm Sale',
     user: {
-      email: 'sale_lead@skymobile.dev',
+      email: 'sale_lead@movads.vn',
       name: 'Sale Lead',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=SL&backgroundColor=10b981&textColor=ffffff',
       role: 'Trưởng nhóm Sale',
@@ -48,7 +50,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Trưởng nhóm CSKH',
     user: {
-      email: 'cskh_lead@skymobile.dev',
+      email: 'cskh_lead@movads.vn',
       name: 'CSKH Lead',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=CL&backgroundColor=f59e0b&textColor=ffffff',
       role: 'Trưởng nhóm CSKH',
@@ -57,7 +59,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Nhân viên Quảng cáo',
     user: {
-      email: 'ads@skymobile.dev',
+      email: 'ads@movads.vn',
       name: 'Ads Specialist',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=AS&backgroundColor=ef4444&textColor=ffffff',
       role: 'Nhân viên Quảng cáo',
@@ -66,7 +68,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Nhân viên Content',
     user: {
-      email: 'content@skymobile.dev',
+      email: 'content@movads.vn',
       name: 'Content Creator',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=CC&backgroundColor=ec4899&textColor=ffffff',
       role: 'Nhân viên Content',
@@ -75,7 +77,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Nhân viên Sale',
     user: {
-      email: 'sale@skymobile.dev',
+      email: 'sale@movads.vn',
       name: 'Sale Executive',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=SE&backgroundColor=06b6d4&textColor=ffffff',
       role: 'Nhân viên Sale',
@@ -84,7 +86,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Nhân viên Kế toán',
     user: {
-      email: 'accountant@skymobile.dev',
+      email: 'accountant@movads.vn',
       name: 'Accountant',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=AC&backgroundColor=6366f1&textColor=ffffff',
       role: 'Nhân viên kế toán tổng hợp',
@@ -93,7 +95,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Nhân viên HCNS',
     user: {
-      email: 'hr@skymobile.dev',
+      email: 'hr@movads.vn',
       name: 'HR Admin',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=HR&backgroundColor=f97316&textColor=ffffff',
       role: 'Nhân viên Hành chính & Nhân sự',
@@ -102,7 +104,7 @@ const DEV_ACCOUNTS = [
   {
     label: 'Telesale',
     user: {
-      email: 'telesale@skymobile.dev',
+      email: 'telesale@movads.vn',
       name: 'Telesale Staff',
       picture: 'https://api.dicebear.com/9.x/initials/svg?seed=TS&backgroundColor=84cc16&textColor=ffffff',
       role: 'Telesale',
@@ -127,8 +129,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       const userEmail = decoded.email.toLowerCase();
 
       // NEW: Check authentication from database instead of Google Sheet
-      const response = await fetch(`${API_BASE_URL}/api/auth/verify?email=${encodeURIComponent(userEmail)}`);
-      
+      const response = await fetch(`${API_BASE_URL}/api/auth/verify?email=${encodeURIComponent(userEmail)}&name=${encodeURIComponent(decoded.name)}&picture=${encodeURIComponent(decoded.picture)}`);
       if (!response.ok) {
         throw new Error('Không thể kết nối với máy chủ xác thực');
       }
@@ -174,7 +175,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-600/20 mb-6 transition-transform hover:scale-110">
               <Wifi className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Sky Mobile Dashboard</h1>
+            <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Movads Dashboard</h1>
             <p className="text-slate-400 text-sm font-medium">Hệ thống Quản trị Doanh nghiệp</p>
           </div>
 
@@ -274,7 +275,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         </div>
 
         <p className="text-center mt-10 text-slate-600 text-sm">
-          &copy; 2026 Sky Mobile. All rights reserved.
+          &copy; 2026 Movads. All rights reserved.
         </p>
       </motion.div>
     </div>
